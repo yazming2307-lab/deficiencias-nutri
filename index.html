@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piso 3 · Diagnóstico Nutricional</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== BARRA DE MONITOR (signature element) ===== -->
+  <div class="monitor-bar">
+    <svg class="monitor-line" viewBox="0 0 1200 60" preserveAspectRatio="none">
+      <polyline points="0,30 120,30 140,10 160,50 180,30 300,30 320,5 340,55 360,30 480,30 500,15 520,45 540,30 660,30 680,10 700,50 720,30 840,30 860,5 880,55 900,30 1020,30 1040,15 1060,45 1080,30 1200,30" />
+    </svg>
+    <div class="monitor-readout">
+      <span class="dot"></span> PISO 3 — HOSPITAL UAM · <span id="turno-hora">TURNO A</span>
+    </div>
+  </div>
+
+  <!-- ===== SALA DE ESPERA / INTRODUCCIÓN ===== -->
+  <section class="lobby" id="lobby-screen">
+    <div class="lobby__scene" aria-hidden="true">
+      <div class="lobby__cross">+</div>
+      <div class="lobby__building">
+        <div class="lobby__windows">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="lobby__door"></div>
+      </div>
+      <div class="lobby__ambulance-light"></div>
+    </div>
+
+    <div class="lobby__content">
+      <p class="eyebrow">Ronda clínica interactiva</p>
+      <h1>Bienvenido al Piso 3</h1>
+      <p class="subtitle">27 pacientes te esperan, agrupados por región corporal, cada uno con un hallazgo específico de la exploración física. Algunos casos aceptan más de una deficiencia correcta: marca todas las que apliquen.</p>
+
+      <ol class="lobby__steps">
+        <li><strong>Entra a una habitación</strong> y revisa el expediente clínico del paciente.</li>
+        <li><strong>Analiza el hallazgo</strong> y descarta los factores confusores.</li>
+        <li><strong>Marca una o varias deficiencias</strong> y confirma tu respuesta.</li>
+        <li><strong>Completa las 27 habitaciones</strong> para ver tu resultado final de la ronda.</li>
+      </ol>
+      <button class="btn-primary" id="start-round">Comenzar ronda</button>
+    </div>
+  </section>
+  <footer class="ward-footer">
+      <p>Equipo: Yazmin Guadalupe Carvajal Garcia | Paloma Danayexza Catalán Mora | Gabriela Polco Contreras | José Antonio Gervacio de la Cruz | Elvi Selena Librado López</p>
+      <p>UNIVERSITARE AMERICANE MEXIQUE</p>
+  </footer>
+
+  <!-- ===== VISTA DEL PISO (oculta hasta iniciar) ===== -->
+  <div class="ward-view is-hidden" id="ward-view">
+    <header class="ward-header">
+      <div class="ward-header__title">
+        <p class="eyebrow">Ronda clínica interactiva</p>
+        <h1>Sala de Diagnóstico</h1>
+        <p class="subtitle">Revisa el expediente de cada paciente, identifica los signos clínicos y determina la deficiencia nutrimental.</p>
+      </div>
+      <div class="scoreboard" id="scoreboard">
+        <div class="scoreboard__item">
+          <span class="scoreboard__label">Diagnosticados</span>
+          <span class="scoreboard__value"><span id="score-done">0</span>/<span id="score-total">0</span></span>
+        </div>
+        <div class="scoreboard__item">
+          <span class="scoreboard__label">Aciertos</span>
+          <span class="scoreboard__value" id="score-correct">0</span>
+        </div>
+        <div class="scoreboard__item">
+          <span class="scoreboard__label">Parciales</span>
+          <span class="scoreboard__value" id="score-partial">0</span>
+        </div>
+        <div class="scoreboard__divider"></div>
+        <div class="scoreboard__item scoreboard__item--streak">
+          <span class="scoreboard__label">Racha</span>
+          <span class="scoreboard__value" id="score-streak">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== PASILLO / MAPA DE HABITACIONES ===== -->
+    <main class="hallway" id="hallway">
+      <!-- Las puertas de las habitaciones se generan por JavaScript -->
+    </main>
+
+    <footer class="ward-footer">
+      <p>Basado en signos clínicos de exploración física asociados a deficiencias nutrimentales. Uso educativo — no sustituye evaluación clínica real.</p>
+    </footer>
+  </div>
+
+  <!-- ===== MODAL: EXPEDIENTE CLÍNICO ===== -->
+  <div class="chart-overlay" id="chart-overlay" aria-hidden="true">
+    <div class="chart" role="dialog" aria-modal="true" aria-labelledby="chart-patient-name">
+      <button class="chart__close" id="chart-close" aria-label="Cerrar expediente">✕</button>
+
+      <div class="chart__header">
+        <div class="chart__id">
+          <span class="chart__room" id="chart-room">HAB. —</span>
+          <span class="chart__status" id="chart-status">EN ESPERA</span>
+        </div>
+        <h2 id="chart-patient-name">—</h2>
+        <p class="chart__meta" id="chart-meta">—</p>
+      </div>
+
+      <div class="chart__body">
+        <section class="chart__section">
+          <h3><span class="chart__icon" id="chart-region-icon">◆</span> Región explorada: <span id="chart-region">—</span></h3>
+          <ul class="chart__findings" id="chart-findings"></ul>
+        </section>
+
+        <section class="chart__section chart__carousel-section">
+          <h3><span class="chart__icon">🖼️</span> Imágenes clínicas</h3>
+          <div class="carousel" id="chart-carousel">
+            <button class="carousel__nav carousel__nav--prev" id="carousel-prev" aria-label="Imagen anterior" type="button">‹</button>
+            <div class="carousel__viewport">
+              <div class="carousel__track" id="carousel-track"></div>
+            </div>
+            <button class="carousel__nav carousel__nav--next" id="carousel-next" aria-label="Imagen siguiente" type="button">›</button>
+            <span class="carousel__counter" id="carousel-counter">1 / 1</span>
+          </div>
+          <div class="carousel__dots" id="carousel-dots"></div>
+        </section>
+
+        <section class="chart__section chart__section--confounders">
+          <h3>⚠ Factores confusores a considerar</h3>
+          <p id="chart-confounders">—</p>
+        </section>
+
+        <section class="chart__section chart__quiz" id="chart-quiz">
+          <h3>¿Cuál(es) es/son la(s) deficiencia(s) nutrimental(es) más probable(s)?</h3>
+          <p class="chart__quiz-hint">Puedes marcar más de una opción. Si aciertas solo algunas, el caso se califica como parcialmente correcto.</p>
+          <div class="chart__options" id="chart-options"></div>
+          <button class="btn-primary chart__submit" id="chart-submit" type="button" disabled>Confirmar respuesta</button>
+          <div class="chart__feedback" id="chart-feedback"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: RONDA COMPLETADA ===== -->
+  <div class="chart-overlay" id="complete-overlay" aria-hidden="true">
+    <div class="chart chart--complete" role="dialog" aria-modal="true" aria-labelledby="complete-title">
+      <div class="complete__header">
+        <span class="complete__icon">🩺</span>
+        <p class="eyebrow eyebrow--light">Ronda finalizada</p>
+        <h2 id="complete-title">Reporte de turno</h2>
+      </div>
+      <div class="complete__body">
+        <div class="complete__stats">
+          <div class="complete__stat">
+            <span class="complete__stat-value"><span id="complete-correct">0</span>/<span id="complete-total">0</span></span>
+            <span class="complete__stat-label">Diagnósticos correctos</span>
+          </div>
+          <div class="complete__stat complete__stat--accent">
+            <span class="complete__stat-value" id="complete-percent">0%</span>
+            <span class="complete__stat-label">Precisión clínica</span>
+          </div>
+        </div>
+        <p class="complete__message" id="complete-message">—</p>
+        <div class="complete__actions">
+          <button class="btn-primary" id="complete-retry">Repetir ronda</button>
+          <button class="btn-secondary" id="complete-close">Revisar expedientes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
